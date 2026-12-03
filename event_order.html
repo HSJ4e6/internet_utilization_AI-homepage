@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실습 4-1: 스마트 피자 주문서 | 한승준 포트폴리오</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f19; color: #f8fafc; }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+    <!-- 배경 효과 -->
+    <div class="fixed top-10 left-1/4 w-96 h-96 bg-rose-600/20 rounded-full blur-[128px] pointer-events-none"></div>
+    <div class="fixed bottom-10 right-1/4 w-96 h-96 bg-pink-600/15 rounded-full blur-[128px] pointer-events-none"></div>
+
+    <!-- 상단 헤더 -->
+    <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="font-extrabold text-lg text-white">
+                HAN<span class="text-blue-500">.EE</span>
+            </a>
+            <a href="index.html#portfolio" class="text-xs font-semibold px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i>포트폴리오로 돌아가기
+            </a>
+        </div>
+    </header>
+
+    <!-- 메인 섹션 -->
+    <main class="flex-1 flex items-center justify-center p-4">
+        <section class="glass-card rounded-3xl p-8 sm:p-10 max-w-xl w-full space-y-6 shadow-2xl">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 text-rose-400 text-xs font-bold">
+                    <i class="fa-solid fa-pizza-slice"></i> 실습 4 (14주차) : onchange, onblur, onsubmit
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white">스마트 피자 주문서</h1>
+            </div>
+
+            <form onsubmit="return validate(event)" class="space-y-5">
+                <!-- 메뉴 선택 영역 -->
+                <div id="menu_box" class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+                    <h4 class="text-sm font-bold text-rose-400 border-b border-slate-800 pb-2">메뉴 [선택]</h4>
+
+                    <div class="flex items-center justify-between gap-2 text-sm py-1">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="checkbox" class="menu-check w-4 h-4 accent-rose-500" value="15000" onchange="recalc()">
+                            <span>콤비네이션 피자 (15,000원)</span>
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" class="menu-qty w-16 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-center text-white" value="1" min="1" onchange="recalc()" onkeyup="recalc()">
+                            <span class="text-xs text-slate-400">개</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 text-sm py-1">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="checkbox" class="menu-check w-4 h-4 accent-rose-500" value="18000" onchange="recalc()">
+                            <span>페퍼로니 피자 (18,000원)</span>
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" class="menu-qty w-16 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-center text-white" value="1" min="1" onchange="recalc()" onkeyup="recalc()">
+                            <span class="text-xs text-slate-400">개</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 text-sm py-1">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="checkbox" class="menu-check w-4 h-4 accent-rose-500" value="20000" onchange="recalc()">
+                            <span>불고기 피자 (20,000원)</span>
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" class="menu-qty w-16 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-center text-white" value="1" min="1" onchange="recalc()" onkeyup="recalc()">
+                            <span class="text-xs text-slate-400">개</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 text-sm py-1">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="checkbox" class="menu-check w-4 h-4 accent-rose-500" value="2000" onchange="recalc()">
+                            <span>콜라 1.25L (2,000원)</span>
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" class="menu-qty w-16 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-center text-white" value="1" min="1" onchange="recalc()" onkeyup="recalc()">
+                            <span class="text-xs text-slate-400">개</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 배달 주소 입력 (onblur 검증) -->
+                <div class="space-y-1.5">
+                    <label for="address" class="text-xs font-bold text-slate-300">배달 주소 (미입력 후 이동 시 onblur 경고)</label>
+                    <input type="text" id="address" onblur="checkAddress()" placeholder="예: 서울시 노원구 광운로 20"
+                           class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-rose-500">
+                </div>
+
+                <!-- 총 합계 금액 출력 -->
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-300">총 합계 금액</span>
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" id="total" value="0" readonly class="w-28 bg-transparent text-right text-2xl font-extrabold text-rose-400 focus:outline-none">
+                        <span class="text-sm font-bold text-slate-300">원</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                    <button type="submit" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:opacity-90 text-white text-xs font-bold transition-all shadow-lg shadow-rose-500/20">
+                        <i class="fa-solid fa-check mr-1.5"></i>주문하기
+                    </button>
+                    <a href="index.html#portfolio" class="flex-1 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold text-center transition-all">
+                        메인으로 이동
+                    </a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="py-6 text-center text-xs text-slate-500 border-t border-slate-800/60">
+        © 2026 한승준 광운대학교 전자공학과. All rights reserved.
+    </footer>
+
+    <script>
+        function recalc() { // 가격 계산 함수
+            var total = 0;
+            var checks = document.getElementsByClassName("menu-check");
+            var qtys = document.getElementsByClassName("menu-qty");
+
+            for (var i = 0; i < checks.length; i++) {
+                if (checks[i].checked) { // 체크된 항목만 계산
+                    var price = parseInt(checks[i].value);
+                    var quantity = parseInt(qtys[i].value) || 0;
+                    total += price * quantity;
+                }
+            }
+            document.getElementById("total").value = total;
+        }
+
+        function checkAddress() { // 배달 주소 포커스 해제(onblur) 검증
+            var addr = document.getElementById("address");
+            if (addr.value.trim() == "") {
+                alert("배달 주소를 입력해주세요.");
+                addr.focus();
+            }
+        }
+
+        function validate(e) { // 전송 제어 (onsubmit)
+            var total = parseInt(document.getElementById("total").value);
+            var addr = document.getElementById("address");
+
+            if (total == 0) {
+                alert("메뉴를 선택해주세요.");
+                e.preventDefault();
+                return false;
+            }
+            if (addr.value.trim() == "") {
+                alert("배달 주소를 입력해주세요.");
+                addr.focus();
+                e.preventDefault();
+                return false;
+            }
+
+            alert("주문 완료! 총액: " + total + "원");
+            e.preventDefault(); // 페이지 이동 막기
+            return false;
+        }
+    </script>
+</body>
+</html>
