@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실습 3-2: 댓글 추가/삭제 프로그램 | 한승준 포트폴리오</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f19; color: #f8fafc; }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        #commentList li {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        #commentList li:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+        #commentList li::after {
+            content: "클릭하여 삭제";
+            font-size: 11px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+    <!-- 배경 효과 -->
+    <div class="fixed top-10 left-1/4 w-96 h-96 bg-amber-600/20 rounded-full blur-[128px] pointer-events-none"></div>
+    <div class="fixed bottom-10 right-1/4 w-96 h-96 bg-purple-600/15 rounded-full blur-[128px] pointer-events-none"></div>
+
+    <!-- 상단 헤더 -->
+    <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="font-extrabold text-lg text-white">
+                HAN<span class="text-blue-500">.EE</span>
+            </a>
+            <a href="index.html#portfolio" class="text-xs font-semibold px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i>포트폴리오로 돌아가기
+            </a>
+        </div>
+    </header>
+
+    <!-- 메인 섹션 -->
+    <main class="flex-1 flex items-center justify-center p-4">
+        <section class="glass-card rounded-3xl p-8 sm:p-12 max-w-lg w-full space-y-6 shadow-2xl">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold">
+                    <i class="fa-solid fa-comments"></i> 실습 3 (13주차) : createElement & removeChild
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white">댓글 추가/삭제 프로그램</h1>
+                <p class="text-xs text-slate-400">추가된 댓글 항목을 클릭하면 해당 댓글이 삭제됩니다.</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+                <h3 class="text-sm font-bold text-slate-200 border-b border-slate-800 pb-2">댓글 목록</h3>
+                <ul id="commentList" class="min-h-[80px]"></ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button onclick="addComment()" class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all">
+                    <i class="fa-solid fa-plus mr-1.5"></i>댓글 추가하기
+                </button>
+                <a href="index.html#portfolio" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold text-center transition-all">
+                    메인으로 이동
+                </a>
+            </div>
+
+            <script>
+                function addComment() {
+                    var inputStr = prompt("추가할 댓글 내용을 입력하세요:", "첫 DOM 동적 댓글입니다!");
+
+                    if (inputStr != null && inputStr.trim() != "") {
+                        // 1. 부모 요소(ul) 찾기
+                        var parent = document.getElementById("commentList");
+
+                        // 2. 새로운 요소(li) 생성 및 내용 채우기
+                        var newLi = document.createElement("li");
+                        newLi.innerHTML = inputStr;
+
+                        // 3. 클릭 시 삭제되는 이벤트 리스너 등록
+                        newLi.onclick = function() {
+                            var p = this.parentElement; // 부모(ul) 찾기
+                            p.removeChild(this);        // 부모에서 나(this)를 삭제
+                        };
+
+                        // 4. 부모 요소에 갖다 붙이기
+                        parent.appendChild(newLi);
+                    }
+                }
+
+                // 페이지가 로드되면 자동으로 prompt() 창을 띄워 댓글 입력받기
+                addComment();
+            </script>
+        </section>
+    </main>
+
+    <footer class="py-6 text-center text-xs text-slate-500 border-t border-slate-800/60">
+        © 2026 한승준 광운대학교 전자공학과. All rights reserved.
+    </footer>
+</body>
+</html>
