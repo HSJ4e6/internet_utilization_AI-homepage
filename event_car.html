@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실습 4-2: 키보드 자동차 | 한승준 포트폴리오</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* 실습 안내서 화면 경계 및 자동차 스타일 엄격 반영 */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+            color: #f8fafc;
+            border: 5px solid red; /* 경계선 표시 */
+            height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            box-sizing: border-box;
+        }
+        #car {
+            position: absolute; /* 절대 위치 필수 */
+            left: 100px;
+            top: 100px;
+            width: 80px;
+            height: 40px;
+            background: violet;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111827;
+            font-weight: 800;
+            font-size: 18px;
+            box-shadow: 0 0 20px rgba(238, 130, 238, 0.5);
+        }
+    </style>
+</head>
+<body class="relative">
+    <!-- 상단 헤더 -->
+    <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="font-extrabold text-lg text-white">
+                HAN<span class="text-blue-500">.EE</span>
+            </a>
+            <div class="hidden sm:flex items-center gap-3 text-xs text-slate-300">
+                <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700">방향키 (← ↑ → ↓) 조작</span>
+                <span id="coord-display" class="font-mono text-rose-400">X: 100px, Y: 100px</span>
+            </div>
+            <a href="index.html#portfolio" class="text-xs font-semibold px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i>포트폴리오로 돌아가기
+            </a>
+        </div>
+    </header>
+
+    <!-- 안내 문구 (배경 고정) -->
+    <div class="pointer-events-none select-none flex flex-col items-center justify-center h-[calc(100vh-5rem)] text-center px-4 opacity-50">
+        <p class="text-xs font-bold uppercase tracking-widest text-rose-400 mb-2">실습 4 (14주차) : window.onkeydown & Key Code</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">키보드 방향키로 자동차를 움직여보세요!</h1>
+        <p class="text-xs text-slate-400">37(←), 38(↑), 39(→), 40(↓) | 빨간색 화면 경계 밖으로 나가지 않습니다.</p>
+    </div>
+
+    <!-- 이동하는 자동차 요소 -->
+    <div id="car" title="키보드 방향키로 이동하세요">
+        <i class="fa-solid fa-car-side"></i>
+    </div>
+
+    <script>
+        // 1. 초기 좌표 및 변수 설정
+        var x = 100, y = 100; // 현재 좌표
+        var step = 10;        // 이동 거리
+        var borderWidth = 5;  // 벽 두께
+
+        // 2. 페이지 로딩이 완료되면 (onload) 실행
+        window.onload = function() {
+            var car = document.getElementById("car");
+            var coordDisplay = document.getElementById("coord-display");
+
+            // 3. 키보드를 누를 때마다 (onkeydown) 실행
+            window.onkeydown = function(e) {
+                // 방향키 입력 시 브라우저 기본 스크롤 동작 취소
+                if (e.keyCode >= 37 && e.keyCode <= 40) {
+                    e.preventDefault();
+                }
+
+                // 화면 이탈 방지를 위한 최소/최대 좌표 계산
+                var minX = 0;
+                var minY = 64; // 상단 헤더(64px) 침범 방지
+                var maxX = window.innerWidth - car.offsetWidth - (borderWidth * 2);
+                var maxY = window.innerHeight - car.offsetHeight - (borderWidth * 2);
+
+                // 37: Left, 38: Up, 39: Right, 40: Down
+                switch (e.keyCode) {
+                    case 37: // 왼쪽
+                        if (x - step >= minX) {
+                            x -= step;
+                        } else {
+                            x = minX;
+                        }
+                        break;
+                    case 38: // 위쪽
+                        if (y - step >= minY) {
+                            y -= step;
+                        } else {
+                            y = minY;
+                        }
+                        break;
+                    case 39: // 오른쪽
+                        if (x + step <= maxX) {
+                            x += step;
+                        } else {
+                            x = maxX;
+                        }
+                        break;
+                    case 40: // 아래쪽
+                        if (y + step <= maxY) {
+                            y += step;
+                        } else {
+                            y = maxY;
+                        }
+                        break;
+                }
+
+                // 변경된 좌표를 자동차(DOM)에 반영
+                car.style.left = x + "px";
+                car.style.top = y + "px";
+
+                if (coordDisplay) {
+                    coordDisplay.innerHTML = "X: " + x + "px, Y: " + y + "px";
+                }
+            };
+        };
+    </script>
+</body>
+</html>
