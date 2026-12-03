@@ -93,11 +93,14 @@
                     </div>
                 </div>
 
-                <!-- 배달 주소 입력 (onblur 검증) -->
+                <!-- 배달 주소 입력 (페이지 이동을 방해하지 않는 onblur 검증) -->
                 <div class="space-y-1.5">
-                    <label for="address" class="text-xs font-bold text-slate-300">배달 주소 (미입력 후 이동 시 onblur 경고)</label>
-                    <input type="text" id="address" onblur="checkAddress()" placeholder="예: 서울시 노원구 광운로 20"
-                           class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-rose-500">
+                    <label for="address" class="text-xs font-bold text-slate-300">배달 주소</label>
+                    <input type="text" id="address" onblur="checkAddress(event)" oninput="clearAddressWarning()" placeholder="예: 서울시 노원구 광운로 20"
+                           class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-rose-500 transition-colors">
+                    <p id="addr-warning" class="hidden text-xs text-rose-400 font-semibold pt-0.5">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i>배달 주소를 입력해주세요.
+                    </p>
                 </div>
 
                 <!-- 총 합계 금액 출력 -->
@@ -126,6 +129,8 @@
     </footer>
 
     <script>
+        var hasAlertedBlur = false;
+
         function recalc() { // 가격 계산 함수
             var total = 0;
             var checks = document.getElementsByClassName("menu-check");
@@ -141,17 +146,43 @@
             document.getElementById("total").value = total;
         }
 
-        function checkAddress() { // 배달 주소 포커스 해제(onblur) 검증
+        function checkAddress(e) { // 페이지 이동 링크를 막지 않는 onblur 검증
+            // '포트폴리오로 돌아가기' 또는 '메인으로 이동' 링크를 클릭한 경우 경고 띄우지 않음
+            if (e && e.relatedTarget && e.relatedTarget.tagName === "A") {
+                return;
+            }
+
             var addr = document.getElementById("address");
+            var warning = document.getElementById("addr-warning");
+
             if (addr.value.trim() == "") {
-                alert("배달 주소를 입력해주세요.");
-                addr.focus();
+                warning.classList.remove("hidden");
+                addr.classList.remove("border-slate-700");
+                addr.classList.add("border-rose-500");
+
+                // 무한 경고창 루프 방지를 위해 최초 1회만 알림창 표시 (포커스 강제 고정 제거)
+                if (!hasAlertedBlur) {
+                    hasAlertedBlur = true;
+                    alert("배달 주소를 입력해주세요.");
+                }
+            }
+        }
+
+        function clearAddressWarning() {
+            var addr = document.getElementById("address");
+            var warning = document.getElementById("addr-warning");
+            if (addr.value.trim() != "") {
+                warning.classList.add("hidden");
+                addr.classList.remove("border-rose-500");
+                addr.classList.add("border-slate-700");
+                hasAlertedBlur = false;
             }
         }
 
         function validate(e) { // 전송 제어 (onsubmit)
             var total = parseInt(document.getElementById("total").value);
             var addr = document.getElementById("address");
+            var warning = document.getElementById("addr-warning");
 
             if (total == 0) {
                 alert("메뉴를 선택해주세요.");
@@ -159,13 +190,16 @@
                 return false;
             }
             if (addr.value.trim() == "") {
+                warning.classList.remove("hidden");
+                addr.classList.remove("border-slate-700");
+                addr.classList.add("border-rose-500");
                 alert("배달 주소를 입력해주세요.");
                 addr.focus();
                 e.preventDefault();
                 return false;
             }
 
-            alert("주문 완료! 총액: " + total + "원");
+            alert("주문 완료! 총액: " + total + "원\n배달 주소: " + addr.value.trim());
             e.preventDefault(); // 페이지 이동 막기
             return false;
         }
