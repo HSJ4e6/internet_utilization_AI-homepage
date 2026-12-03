@@ -19,7 +19,7 @@
             backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        /* 실습 안내서 #target 기본 스타일 엄격 반영 */
+        /* 타겟 문장 기본 스타일 */
         #target {
             font-size: 20px;
             font-weight: bold;
@@ -32,7 +32,7 @@
             color: #111827;
             border-radius: 10px;
         }
-        /* 실습 안내서 button 스타일 반영 */
+        /* 버튼 기본 스타일 */
         .style-btn {
             padding: 10px 15px;
             font-size: 16px;
@@ -43,10 +43,15 @@
             border: 1px solid #999;
             border-radius: 5px;
             font-weight: 600;
-            transition: background-color 0.2s;
+            transition: all 0.2s;
         }
         .style-btn:hover {
             background-color: #ddd;
+        }
+        .style-btn.active {
+            background-color: #f59e0b;
+            color: #ffffff;
+            border-color: #d97706;
         }
     </style>
 </head>
@@ -73,19 +78,22 @@
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold">
                 <i class="fa-solid fa-palette"></i> 실습 3 (13주차) : DOM style 프로퍼티 제어
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white">DOM 스타일 변환 실험기</h1>
+            <div class="space-y-1">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white">DOM 스타일 변환 실험기</h1>
+                <p class="text-xs text-slate-400">각 버튼을 한 번 더 누르면 원래 스타일로 되돌아갑니다.</p>
+            </div>
 
             <!-- 타겟 문장 -->
             <div class="min-h-[110px] flex items-center justify-center">
                 <p id="target">이 문장의 스타일을 바꿔보세요!</p>
             </div>
 
-            <!-- 4개의 스타일 제어 버튼 -->
+            <!-- 4개의 스타일 제어 버튼 (모두 토글 동작) -->
             <div class="flex flex-wrap justify-center gap-1 pt-2">
-                <button class="style-btn" onclick="changeColor()">글자색 변경</button>
-                <button class="style-btn" onclick="changeSize()">크게 보기</button>
-                <button class="style-btn" onclick="changeBg()">배경 강조</button>
-                <button class="style-btn" onclick="toggleVisibility()">숨기기/보이기</button>
+                <button id="btn-color" class="style-btn" onclick="changeColor()">글자색 변경</button>
+                <button id="btn-size" class="style-btn" onclick="changeSize()">크게 보기</button>
+                <button id="btn-bg" class="style-btn" onclick="changeBg()">배경 강조</button>
+                <button id="btn-vis" class="style-btn" onclick="toggleVisibility()">숨기기/보이기</button>
             </div>
 
             <div class="pt-4 border-t border-slate-800/80">
@@ -103,26 +111,49 @@
     <script>
         function changeColor() {
             var obj = document.getElementById("target");
-            obj.style.color = "red";
+            var btn = document.getElementById("btn-color");
+            if (obj.style.color == "red") {
+                obj.style.color = "";
+                btn.classList.remove("active");
+            } else {
+                obj.style.color = "red";
+                btn.classList.add("active");
+            }
         }
 
         function changeSize() {
             var obj = document.getElementById("target");
-            obj.style.fontSize = "32px";
+            var btn = document.getElementById("btn-size");
+            if (obj.style.fontSize == "32px") {
+                obj.style.fontSize = "";
+                btn.classList.remove("active");
+            } else {
+                obj.style.fontSize = "32px";
+                btn.classList.add("active");
+            }
         }
 
         function changeBg() {
             var obj = document.getElementById("target");
-            obj.style.backgroundColor = "yellow";
+            var btn = document.getElementById("btn-bg");
+            if (obj.style.backgroundColor == "yellow") {
+                obj.style.backgroundColor = "";
+                btn.classList.remove("active");
+            } else {
+                obj.style.backgroundColor = "yellow";
+                btn.classList.add("active");
+            }
         }
 
         function toggleVisibility() {
             var obj = document.getElementById("target");
-            // 현재 display가 none이면 block으로, 아니면 none으로
+            var btn = document.getElementById("btn-vis");
             if (obj.style.display == "none") {
                 obj.style.display = "block";
+                btn.classList.remove("active");
             } else {
                 obj.style.display = "none";
+                btn.classList.add("active");
             }
         }
     </script>
