@@ -8,10 +8,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* 실습 안내서 화면 경계 및 자동차 스타일 엄격 반영 */
+        /* 화면 경계 및 야간 서킷 도로 스타일 */
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #0b0f19;
+            background-color: #090d16;
+            background-image:
+                linear-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
             color: #f8fafc;
             border: 5px solid red; /* 경계선 표시 */
             height: 100vh;
@@ -19,51 +23,177 @@
             margin: 0;
             box-sizing: border-box;
         }
+
+        /* 중앙 차선 장식 */
+        .road-lane {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            border-top: 2px dashed rgba(255, 255, 255, 0.12);
+            pointer-events: none;
+        }
+
+        /* 출발 패드 */
+        .start-pad {
+            position: absolute;
+            left: 92px;
+            top: 92px;
+            width: 96px;
+            height: 56px;
+            border: 2px dashed rgba(168, 85, 247, 0.45);
+            border-radius: 12px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 2px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: rgba(192, 132, 252, 0.7);
+            pointer-events: none;
+        }
+
+        /* 자동차 본체 디자인 (80px x 40px 유지) */
         #car {
-            position: absolute; /* 절대 위치 필수 */
+            position: absolute;
             left: 100px;
             top: 100px;
             width: 80px;
             height: 40px;
-            background: violet;
-            border-radius: 8px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 60%, #f43f5e 100%);
+            border-radius: 10px 16px 16px 10px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow:
+                0 6px 20px rgba(217, 70, 239, 0.45),
+                18px 0 28px rgba(253, 224, 71, 0.35); /* 전방 헤드라이트 불빛 */
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #111827;
-            font-weight: 800;
-            font-size: 18px;
-            box-shadow: 0 0 20px rgba(238, 130, 238, 0.5);
+            transition: transform 0.12s ease;
+            z-index: 20;
+        }
+
+        /* 자동차 앞유리 & 루프 디테일 */
+        #car::before {
+            content: "";
+            position: absolute;
+            right: 16px;
+            top: 5px;
+            bottom: 5px;
+            width: 24px;
+            background: linear-gradient(90deg, #0f172a, #38bdf8);
+            border-radius: 4px 10px 10px 4px;
+            opacity: 0.9;
+        }
+
+        /* 헤드라이트 2개 */
+        #car::after {
+            content: "";
+            position: absolute;
+            right: 2px;
+            top: 6px;
+            width: 4px;
+            height: 6px;
+            background: #fef08a;
+            border-radius: 2px;
+            box-shadow: 0 18px 0 #fef08a, 8px 0 12px #fef08a, 8px 18px 12px #fef08a;
+        }
+
+        /* 바퀴 4개 */
+        .wheel {
+            position: absolute;
+            width: 16px;
+            height: 5px;
+            background: #0f172a;
+            border: 1px solid #64748b;
+            border-radius: 3px;
+        }
+        .wheel.fl { top: -5px; right: 12px; }
+        .wheel.fr { bottom: -5px; right: 12px; }
+        .wheel.rl { top: -5px; left: 12px; }
+        .wheel.rr { bottom: -5px; left: 12px; }
+
+        /* 키보드 시각화 버튼 */
+        .key-cap {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #94a3b8;
+            transition: all 0.1s;
+            cursor: pointer;
+            user-select: none;
+        }
+        .key-cap.pressed {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-color: #f472b6;
+            color: #ffffff;
+            transform: scale(0.92);
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.6);
         }
     </style>
 </head>
 <body class="relative">
     <!-- 상단 헤더 -->
-    <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md">
+    <header class="border-b border-slate-800/80 bg-slate-900/85 backdrop-blur-md relative z-30">
         <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
             <a href="index.html" class="font-extrabold text-lg text-white">
                 HAN<span class="text-blue-500">.EE</span>
             </a>
-            <div class="hidden sm:flex items-center gap-3 text-xs text-slate-300">
-                <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700">방향키 (← ↑ → ↓) 조작</span>
-                <span id="coord-display" class="font-mono text-rose-400">X: 100px, Y: 100px</span>
+
+            <div class="flex items-center gap-3 text-xs">
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>방향키 (← ↑ → ↓) 조작</span>
+                </div>
+                <div class="px-3 py-1.5 rounded-full bg-slate-950 border border-fuchsia-500/40 font-mono text-fuchsia-300 font-bold">
+                    <span id="coord-display">X: 100px, Y: 100px</span>
+                </div>
             </div>
+
             <a href="index.html#portfolio" class="text-xs font-semibold px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
                 <i class="fa-solid fa-arrow-left mr-1.5"></i>포트폴리오로 돌아가기
             </a>
         </div>
     </header>
 
-    <!-- 안내 문구 (배경 고정) -->
-    <div class="pointer-events-none select-none flex flex-col items-center justify-center h-[calc(100vh-5rem)] text-center px-4 opacity-50">
-        <p class="text-xs font-bold uppercase tracking-widest text-rose-400 mb-2">실습 4 (14주차) : window.onkeydown & Key Code</p>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">키보드 방향키로 자동차를 움직여보세요!</h1>
-        <p class="text-xs text-slate-400">37(←), 38(↑), 39(→), 40(↓) | 빨간색 화면 경계 밖으로 나가지 않습니다.</p>
+    <!-- 도로 중앙선 & 출발 지점 표시 -->
+    <div class="road-lane"></div>
+    <div class="start-pad">START</div>
+
+    <!-- 배경 중앙 안내 문구 -->
+    <div class="pointer-events-none select-none flex flex-col items-center justify-center h-[calc(100vh-5rem)] text-center px-4">
+        <div class="px-6 py-4 rounded-2xl bg-slate-900/40 border border-slate-800/60 backdrop-blur-sm space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-fuchsia-400">실습 4 (14주차) : window.onkeydown & Key Code</p>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white/90">키보드 방향키로 스포츠카를 운전해보세요!</h1>
+            <p class="text-xs text-slate-400">37(←), 38(↑), 39(→), 40(↓) | 빨간색 화면 경계 밖으로 나가지 않습니다.</p>
+        </div>
+    </div>
+
+    <!-- 우측 하단 실시간 방향키 컨트롤러 HUD -->
+    <div class="fixed bottom-6 right-6 z-30 p-3 rounded-2xl bg-slate-900/80 backdrop-blur-md border border-slate-700/70 shadow-xl flex flex-col items-center gap-1.5">
+        <div id="key-38" class="key-cap" onclick="moveCar(38)"><i class="fa-solid fa-arrow-up"></i></div>
+        <div class="flex items-center gap-1.5">
+            <div id="key-37" class="key-cap" onclick="moveCar(37)"><i class="fa-solid fa-arrow-left"></i></div>
+            <div id="key-40" class="key-cap" onclick="moveCar(40)"><i class="fa-solid fa-arrow-down"></i></div>
+            <div id="key-39" class="key-cap" onclick="moveCar(39)"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <span class="text-[10px] text-slate-400 font-semibold mt-0.5">KEY HUD</span>
     </div>
 
     <!-- 이동하는 자동차 요소 -->
     <div id="car" title="키보드 방향키로 이동하세요">
-        <i class="fa-solid fa-car-side"></i>
+        <div class="wheel fl"></div>
+        <div class="wheel fr"></div>
+        <div class="wheel rl"></div>
+        <div class="wheel rr"></div>
     </div>
 
     <script>
@@ -72,62 +202,65 @@
         var step = 10;        // 이동 거리
         var borderWidth = 5;  // 벽 두께
 
-        // 2. 페이지 로딩이 완료되면 (onload) 실행
-        window.onload = function() {
+        function highlightKey(code) {
+            var el = document.getElementById("key-" + code);
+            if (!el) return;
+            el.classList.add("pressed");
+            setTimeout(function() {
+                el.classList.remove("pressed");
+            }, 140);
+        }
+
+        function moveCar(keyCode) {
             var car = document.getElementById("car");
             var coordDisplay = document.getElementById("coord-display");
 
+            // 화면 이탈 방지를 위한 최소/최대 좌표 계산
+            var minX = 0;
+            var minY = 64; // 상단 헤더(64px) 침범 방지
+            var maxX = window.innerWidth - car.offsetWidth - (borderWidth * 2);
+            var maxY = window.innerHeight - car.offsetHeight - (borderWidth * 2);
+
+            // 37: Left, 38: Up, 39: Right, 40: Down
+            switch (keyCode) {
+                case 37: // 왼쪽
+                    x = (x - step >= minX) ? x - step : minX;
+                    car.style.transform = "rotate(180deg)";
+                    highlightKey(37);
+                    break;
+                case 38: // 위쪽
+                    y = (y - step >= minY) ? y - step : minY;
+                    car.style.transform = "rotate(-90deg)";
+                    highlightKey(38);
+                    break;
+                case 39: // 오른쪽
+                    x = (x + step <= maxX) ? x + step : maxX;
+                    car.style.transform = "rotate(0deg)";
+                    highlightKey(39);
+                    break;
+                case 40: // 아래쪽
+                    y = (y + step <= maxY) ? y + step : maxY;
+                    car.style.transform = "rotate(90deg)";
+                    highlightKey(40);
+                    break;
+            }
+
+            // 변경된 좌표를 자동차(DOM)에 반영
+            car.style.left = x + "px";
+            car.style.top = y + "px";
+
+            if (coordDisplay) {
+                coordDisplay.innerHTML = "X: " + x + "px, Y: " + y + "px";
+            }
+        }
+
+        // 2. 페이지 로딩이 완료되면 (onload) 실행
+        window.onload = function() {
             // 3. 키보드를 누를 때마다 (onkeydown) 실행
             window.onkeydown = function(e) {
-                // 방향키 입력 시 브라우저 기본 스크롤 동작 취소
                 if (e.keyCode >= 37 && e.keyCode <= 40) {
-                    e.preventDefault();
-                }
-
-                // 화면 이탈 방지를 위한 최소/최대 좌표 계산
-                var minX = 0;
-                var minY = 64; // 상단 헤더(64px) 침범 방지
-                var maxX = window.innerWidth - car.offsetWidth - (borderWidth * 2);
-                var maxY = window.innerHeight - car.offsetHeight - (borderWidth * 2);
-
-                // 37: Left, 38: Up, 39: Right, 40: Down
-                switch (e.keyCode) {
-                    case 37: // 왼쪽
-                        if (x - step >= minX) {
-                            x -= step;
-                        } else {
-                            x = minX;
-                        }
-                        break;
-                    case 38: // 위쪽
-                        if (y - step >= minY) {
-                            y -= step;
-                        } else {
-                            y = minY;
-                        }
-                        break;
-                    case 39: // 오른쪽
-                        if (x + step <= maxX) {
-                            x += step;
-                        } else {
-                            x = maxX;
-                        }
-                        break;
-                    case 40: // 아래쪽
-                        if (y + step <= maxY) {
-                            y += step;
-                        } else {
-                            y = maxY;
-                        }
-                        break;
-                }
-
-                // 변경된 좌표를 자동차(DOM)에 반영
-                car.style.left = x + "px";
-                car.style.top = y + "px";
-
-                if (coordDisplay) {
-                    coordDisplay.innerHTML = "X: " + x + "px, Y: " + y + "px";
+                    e.preventDefault(); // 방향키 기본 스크롤 방지
+                    moveCar(e.keyCode);
                 }
             };
         };
